@@ -20,6 +20,10 @@ path = "scripts/post-merge.sh"
 timeoutMs = 20000
 
 [[ports]]
+localPort = 8000
+externalPort = 8000
+
+[[ports]]
 localPort = 8080
 externalPort = 8080
 
@@ -31,3 +35,7 @@ externalPort = 80
 
 [userenv.shared]
 GOOGLE_API_KEY = "AIzaSyBaU7uruSyFZioXBD8rLXfwHsy0V2eywkU"
+AZURE_OPENAI_KEY = "Bql5zFmSBbIzAIHEhamIyRUxA8YG2l7dVez9MEYurEUJFcCzys2kJQQJ99CEACYeBjFXJ3w3AAABACOGUCl8"
+
+[nix]
+packages = ["lsof"]
