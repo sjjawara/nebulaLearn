@@ -5,16 +5,19 @@ from pydantic import BaseModel
 from pipeline import build_pipeline
 
 app = FastAPI()
-@app.get("/")
-async def root():
-    return {"status": "NebulaLearn API is running"}
 
+# CORS MUST BE ADDED FIRST
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["*"], 
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.get("/")
+async def root():
+    return {"status": "NebulaLearn API is running"}
 
 class URLRequest(BaseModel):
     url: str
@@ -24,6 +27,7 @@ async def process_lecture(request: URLRequest):
     pipeline = build_pipeline()
     result = pipeline.invoke({
         "url": request.url,
+        "transcript": "", 
         "lecture_json": "",
         "bloom_json": "",
         "study_environment": "",
@@ -31,6 +35,7 @@ async def process_lecture(request: URLRequest):
     })
     if result["error"]:
         return {"error": result["error"]}
+    # THIS WAS THE BROKEN LINE:
     return {"data": result["study_environment"]}
 
 class TranscriptRequest(BaseModel):
@@ -42,7 +47,7 @@ async def process_with_transcript(request: TranscriptRequest):
     pipeline = build_pipeline()
     result = pipeline.invoke({
         "url": request.url,
-        "transcript": request.transcript,
+        "transcript": request.transcript, 
         "lecture_json": "",
         "bloom_json": "",
         "study_environment": "",

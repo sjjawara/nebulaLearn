@@ -1,12 +1,30 @@
+import re
+import json
 import os
 from openai import AzureOpenAI
 from agent1 import ingest_youtube
 from agent2 import classify_bloom
 
+def repair_json_string(raw_str: str) -> str:
+    # 1. Strip markdown code blocks if the model included them
+    clean_str = re.sub(r'```json|```', '', raw_str).strip()
+
+    # 2. Fix trailing commas before closing braces/brackets
+    clean_str = re.sub(r',\s*([\]}])', r'\1', clean_str)
+
+    # 3. Ensure no leading/trailing conversational text exists
+    start_index = clean_str.find('{')
+    end_index = clean_str.rfind('}')
+    if start_index != -1 and end_index != -1:
+        clean_str = clean_str[start_index:end_index+1]
+
+    return clean_str
+
+# Use .strip() to clean the environment variables automatically
 client = AzureOpenAI(
-    azure_endpoint=os.environ["AZURE_OPENAI_ENDPOINT"],
-    api_key=os.environ["AZURE_OPENAI_KEY"],
-    api_version="2025-03-01-preview"
+    azure_endpoint=os.environ.get("AZURE_OPENAI_ENDPOINT", "").strip(),
+    api_key=os.environ.get("AZURE_OPENAI_KEY", "").strip(),
+    api_version="2026-03-05"
 )
 
 def generate_study_environment(bloom_json: str) -> str:
@@ -16,6 +34,12 @@ and Cognitive Load Theory.
 
 Here is a Bloom-classified lecture transcript:
 {bloom_json}
+
+CRITICAL INSTRUCTIONS:
+1. You MUST process the ENTIRE JSON array provided above. Do not stop early.
+2. Your outline and search index must cover the ENTIRE duration of the lecture from start to finish.
+3. Do not summarize, truncate, or provide a "sample" of the JSON structure. 
+4. You must generate exactly 15-20 flashcards spanning the entire video.
 
 Generate a complete student study environment with:
 
@@ -76,15 +100,17 @@ Return JSON in this exact structure:
   ]
 }}
 
-Return only valid JSON, no markdown, no backticks, no extra text.
+Return ONLY valid JSON. No markdown, no backticks, no extra text, no trailing commas.
 """
 
     response = client.responses.create(
-        model="gpt-5.4-mini",
+        model="gpt-5.4-pro", # Upgraded to Flagship model for massive generation tasks
         input=prompt,
-        temperature=0.2
+        temperature=0.4 # Slightly higher temp for better summary writing
     )
-    return response.output_text
+
+    # Repair the massive JSON payload before sending it to the frontend
+    return repair_json_string(response.output_text)
 
 if __name__ == "__main__":
     url = "https://www.youtube.com/watch?v=J7DzL2_Na80"
