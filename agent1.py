@@ -8,20 +8,22 @@ client = AzureOpenAI(
     api_version="2025-03-01-preview"
 )
 
+# agent1.py
+
 def get_youtube_transcript(video_id: str) -> str:
     try:
         from youtube_transcript_api import YouTubeTranscriptApi
         from youtube_transcript_api.proxies import WebshareProxyConfig
 
+        # Correct initialization without the extra comment break
         ytt_api = YouTubeTranscriptApi(
             proxy_config=WebshareProxyConfig(
                 proxy_username=os.environ["WEBSHARE_USERNAME"],
-                proxy_password=os.environ["WEBSHARE_PASSWORD"],
-                proxy_server="p.webshare.io",
-                proxy_port=80,
+                proxy_password=os.environ["WEBSHARE_PASSWORD"]
             )
         )
 
+        # Ensure these lines follow directly
         fetched_transcript = ytt_api.fetch(video_id)
         transcript_list = fetched_transcript.to_raw_data()
 
@@ -69,7 +71,12 @@ Return only valid JSON, no markdown, no backticks, no extra text.
         temperature=0.2
     )
     return response.output_text
-    
+
+if __name__ == "__main__":
+    url = "https://www.youtube.com/watch?v=J7DzL2_Na80"
+    result = ingest_youtube(url)
+    print(result)
+
 def process_transcript(transcript: str, url: str) -> str:
     print("Processing pre-fetched transcript...")
     prompt = f"""
@@ -100,8 +107,3 @@ Return only valid JSON, no markdown, no backticks, no extra text.
         temperature=0.2
     )
     return response.output_text
-    
-if __name__ == "__main__":
-    url = "https://www.youtube.com/watch?v=J7DzL2_Na80"
-    result = ingest_youtube(url)
-    print(result)

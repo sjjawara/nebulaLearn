@@ -34,8 +34,6 @@ externalPort = 80
 [userenv]
 
 [userenv.shared]
-GOOGLE_API_KEY = "AIzaSyBaU7uruSyFZioXBD8rLXfwHsy0V2eywkU"
-AZURE_OPENAI_KEY = "Bql5zFmSBbIzAIHEhamIyRUxA8YG2l7dVez9MEYurEUJFcCzys2kJQQJ99CEACYeBjFXJ3w3AAABACOGUCl8"
 
 [nix]
 packages = ["lsof"]
