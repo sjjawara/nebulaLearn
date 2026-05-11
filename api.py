@@ -32,3 +32,22 @@ async def process_lecture(request: URLRequest):
     if result["error"]:
         return {"error": result["error"]}
     return {"data": result["study_environment"]}
+
+class TranscriptRequest(BaseModel):
+    url: str
+    transcript: str
+
+@app.post("/process-with-transcript")
+async def process_with_transcript(request: TranscriptRequest):
+    pipeline = build_pipeline()
+    result = pipeline.invoke({
+        "url": request.url,
+        "transcript": request.transcript,
+        "lecture_json": "",
+        "bloom_json": "",
+        "study_environment": "",
+        "error": ""
+    })
+    if result["error"]:
+        return {"error": result["error"]}
+    return {"data": result["study_environment"]}
