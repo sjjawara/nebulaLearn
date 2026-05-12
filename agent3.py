@@ -24,7 +24,7 @@ def repair_json_string(raw_str: str) -> str:
 client = AzureOpenAI(
     azure_endpoint=os.environ.get("AZURE_OPENAI_ENDPOINT", "").strip(),
     api_key=os.environ.get("AZURE_OPENAI_KEY", "").strip(),
-    api_version="2026-03-05"
+    api_version="2025-03-01-preview"
 )
 
 def generate_study_environment(bloom_json: str) -> str:
@@ -104,7 +104,7 @@ Return ONLY valid JSON. No markdown, no backticks, no extra text, no trailing co
 """
 
     response = client.responses.create(
-        model="gpt-5.4-pro", # Upgraded to Flagship model for massive generation tasks
+        model="gpt-5.4", # Upgraded to Flagship model for massive generation tasks
         input=prompt,
         temperature=0.4 # Slightly higher temp for better summary writing
     )
