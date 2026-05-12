@@ -2,5 +2,6 @@ fastapi
 uvicorn
 langgraph
 openai
-youtube-transcript-api
 pydantic
+requests
+httpx
