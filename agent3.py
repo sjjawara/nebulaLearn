@@ -56,19 +56,12 @@ Generate a complete student study environment with:
    - has_proof_content: true if any chunk has contains_proof set to true
    - recommended_approach: 2-3 sentences on how to tackle studying this lecture based on its profile
 
-5. FLASHCARDS: Generate flashcards using this formula:
-   - Under 20 minutes of lecture: 10-15 cards
-   - 20-45 minutes: 15-25 cards
-   - 45-75 minutes: 25-35 cards
-   - Over 75 minutes: 35-45 cards
-   - Never fewer than 15, never more than 45
-   - Generate one flashcard per significant chunk minimum
-   - Distribute proportionally across Bloom's levels present in the lecture
-     For example: if 40% of chunks are Understand level, approximately 40%
-     of flashcards should be Understand level
-   - For chunks marked contains_proof: true, generate at least one flashcard
-     that tests the logical structure of the proof, not just its conclusion
-   - Each card must include the source timestamp
+5. FLASHCARDS: You MUST generate EXACTLY 25 flashcards total.
+   - Generate exactly 5 "Remember", 5 "Understand", 5 "Apply", 5 "Analyze", and 5 "Evaluate" level cards.
+   - For chunks with contains_proof: true, ensure at least one "Analyze" or "Evaluate" card tests the logical derivation.
+   - If a procedural sequence is present, include the ordered steps in the "steps" array.
+   - If a mathematical formula is central, include it in the "formula" field.
+   - Each card must include the source timestamp.
 
 6. SEARCH INDEX: For each chunk, create a search entry with keywords a student might type. For high cognitive load chunks, include additional keywords a confused or struggling student might use. Include a question field — what question does this chunk directly answer?
 
@@ -109,7 +102,9 @@ Return JSON in this exact structure:
       "question": "string",
       "answer": "string",
       "bloom_level": "string",
-      "timestamp": "string"
+      "timestamp": "string",
+      "steps": ["string"],
+      "formula": "string"
     }}
   ],
   "search_index": [
